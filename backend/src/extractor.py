@@ -4,12 +4,26 @@ os.environ["HF_HUB_DISABLE_SYMLINKS"] = "1"
 
 import json
 from pathlib import Path
-from docling.document_converter import DocumentConverter
+from docling.document_converter import DocumentConverter, PdfFormatOption
+from docling.datamodel.base_models import InputFormat
+from docling.datamodel.pipeline_options import PdfPipelineOptions, TableFormerMode
 
 class TrustDocumentExtractor:
     def __init__(self):
-        # Initialize the Docling document converter
-        self.converter = DocumentConverter()
+        # Configure pipeline options for maximum extraction capabilities (tables, formulas, OCR)
+        pipeline_options = PdfPipelineOptions(
+            do_table_structure=True,
+            do_ocr=True,
+            do_formula_enrichment=True
+        )
+        pipeline_options.table_structure_options.mode = TableFormerMode.ACCURATE
+
+        # Initialize Docling with custom format options for PDFs
+        self.converter = DocumentConverter(
+            format_options={
+                InputFormat.PDF: PdfFormatOption(pipeline_options=pipeline_options)
+            }
+        )
 
     def extract(self, pdf_path: str | Path) -> dict:
         """
