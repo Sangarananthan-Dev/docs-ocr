@@ -5,11 +5,19 @@ from pathlib import Path
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 # Disable Hugging Face symlinks on Windows to avoid privilege issues
 os.environ["HF_HUB_DISABLE_SYMLINKS"] = "1"
 
 from backend.src.extractor import TrustDocumentExtractor
+from backend.src.glm_extractor import GLMDocumentExtractor
+
+extractor = TrustDocumentExtractor()
+glm_extractor = GLMDocumentExtractor()
 
 app = FastAPI(
     title="Trust Fund OCR API",
@@ -42,13 +50,22 @@ async def health():
     return {"status": "healthy"}
 
 @app.post("/api/upload")
-async def upload_file(file: UploadFile = File(...)):
-    allowed_extensions = {".pdf", ".png", ".jpg", ".jpeg", ".tiff", ".tif", ".docx", ".xlsx", ".pptx"}
+async def upload_file(
+    file: UploadFile = File(...),
+    engine: str = "docling"
+):
+    if engine == "glm":
+        # GLM visual OCR supports formats convertible to images
+        allowed_extensions = {".pdf", ".png", ".jpg", ".jpeg", ".tiff", ".tif"}
+    else:
+        # Docling supports all parsed document types
+        allowed_extensions = {".pdf", ".png", ".jpg", ".jpeg", ".tiff", ".tif", ".docx", ".xlsx", ".pptx"}
+
     file_ext = Path(file.filename).suffix.lower()
     if file_ext not in allowed_extensions:
         raise HTTPException(
             status_code=400, 
-            detail=f"Unsupported file type. Supported: {', '.join(allowed_extensions)}"
+            detail=f"Unsupported file type for {engine} engine. Supported: {', '.join(allowed_extensions)}"
         )
 
     # Generate a unique filename to avoid collisions and allow side-by-side viewing
@@ -60,8 +77,11 @@ async def upload_file(file: UploadFile = File(...)):
         with temp_file_path.open("wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
 
-        # Run extraction
-        extraction_result = extractor.extract(temp_file_path)
+        # Run extraction based on selected engine
+        if engine == "glm":
+            extraction_result = glm_extractor.extract(temp_file_path)
+        else:
+            extraction_result = extractor.extract(temp_file_path)
         
         # Return the extraction result along with the file_id so frontend can fetch the PDF
         return {
@@ -70,6 +90,11 @@ async def upload_file(file: UploadFile = File(...)):
             "data": extraction_result
         }
 
+    except ValueError as ve:
+        # Clean up file in case of validation failure
+        if temp_file_path.exists():
+            temp_file_path.unlink()
+        raise HTTPException(status_code=400, detail=str(ve))
     except Exception as e:
         # Clean up file in case of extraction failure
         if temp_file_path.exists():

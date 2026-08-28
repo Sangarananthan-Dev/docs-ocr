@@ -25,6 +25,7 @@ export default function Home() {
   const [error, setError] = useState(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [activeTab, setActiveTab] = useState("layout");
+  const [engine, setEngine] = useState("docling");
 
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files[0]) {
@@ -49,7 +50,7 @@ export default function Home() {
     formData.append("file", file);
 
     try {
-      const response = await fetch(getBackendUrl("/api/upload"), {
+      const response = await fetch(getBackendUrl(`/api/upload?engine=${engine}`), {
         method: "POST",
         body: formData,
       });
@@ -96,9 +97,37 @@ export default function Home() {
           /* Upload Screen */
           <div className="flex-1 flex items-center justify-center py-12">
             <div className="w-full max-w-lg bg-white p-8">
-              <h2 className="text-xs font-semibold text-zinc-500 mb-6 uppercase tracking-wider">
-                Ingest Document
-              </h2>
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+                  Ingest Document
+                </h2>
+                
+                {/* Engine Selector Toggle */}
+                <div className="flex gap-1 bg-zinc-100 p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setEngine("docling")}
+                    className={`text-[9px] font-semibold uppercase tracking-wider px-3 py-1.5 transition-colors cursor-pointer ${
+                      engine === "docling"
+                        ? "bg-white text-zinc-900 shadow-none font-bold"
+                        : "text-zinc-500 hover:text-zinc-900"
+                    }`}
+                  >
+                    Docling
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEngine("glm")}
+                    className={`text-[9px] font-semibold uppercase tracking-wider px-3 py-1.5 transition-colors cursor-pointer ${
+                      engine === "glm"
+                        ? "bg-white text-zinc-900 shadow-none font-bold"
+                        : "text-zinc-500 hover:text-zinc-900"
+                    }`}
+                  >
+                    GLM-4V
+                  </button>
+                </div>
+              </div>
               
               <form onSubmit={handleUpload} className="space-y-6">
                 <div className="bg-zinc-100 p-8 flex flex-col items-center justify-center text-center relative">
