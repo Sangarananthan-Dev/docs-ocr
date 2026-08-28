@@ -77,4 +77,4 @@ async def get_pdf(file_id: str):
     if not file_path.exists():
         raise HTTPException(status_code=404, detail="File not found")
     # Return the PDF file directly to be rendered in the browser/iframe
-    return FileResponse(file_path, media_type="application/pdf")
+    return FileResponse(file_path, media_type="application/pdf", content_disposition_type="inline")

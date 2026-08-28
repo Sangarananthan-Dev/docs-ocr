@@ -2,6 +2,14 @@
 
 import { useState } from "react";
 
+const getBackendUrl = (path) => {
+  if (typeof window !== "undefined") {
+    const hostname = window.location.hostname;
+    return `http://${hostname}:8000${path}`;
+  }
+  return `http://localhost:8000${path}`;
+};
+
 export default function Home() {
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -30,7 +38,7 @@ export default function Home() {
     formData.append("file", file);
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/api/upload", {
+      const response = await fetch(getBackendUrl("/api/upload"), {
         method: "POST",
         body: formData,
       });
@@ -133,7 +141,7 @@ export default function Home() {
               </div>
               <div className="flex-1 bg-zinc-200">
                 <iframe
-                  src={`http://127.0.0.1:8000/api/pdf/${result.file_id}`}
+                  src={getBackendUrl(`/api/pdf/${result.file_id}`)}
                   className="w-full h-full"
                   title="Original Document PDF"
                 />
