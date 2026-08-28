@@ -9,10 +9,15 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "katex": "^0.18.4",
     "next": "16.3.3",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "react18-json-view": "^0.2.10"
+    "react-markdown": "^10.1.0",
+    "react18-json-view": "^0.2.10",
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

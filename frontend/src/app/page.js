@@ -4,6 +4,12 @@ import { useState } from "react";
 import JsonView from "react18-json-view";
 import "react18-json-view/src/style.css";
 
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import "katex/dist/katex.min.css";
+
 const getBackendUrl = (path) => {
   if (typeof window !== "undefined") {
     const hostname = window.location.hostname;
@@ -223,9 +229,27 @@ export default function Home() {
                   )}
 
                   {activeTab === "markdown" && (
-                    <pre className="flex-1 overflow-auto p-8 font-mono text-xs text-zinc-700 whitespace-pre-wrap leading-relaxed select-text">
-                      {result.data.markdown}
-                    </pre>
+                    <div className="flex-1 overflow-auto p-8 prose max-w-none text-zinc-700 bg-white select-text">
+                      <ReactMarkdown
+                        remarkPlugins={[remarkGfm, remarkMath]}
+                        rehypePlugins={[rehypeKatex]}
+                        components={{
+                          table: ({node, ...props}) => (
+                            <div className="overflow-x-auto my-6">
+                              <table className="min-w-full border-collapse" {...props} />
+                            </div>
+                          ),
+                          th: ({node, ...props}) => (
+                            <th className="bg-zinc-100 text-zinc-600 font-semibold text-xs uppercase tracking-wider p-3 text-left border-b border-zinc-200 white-space-nowrap" {...props} />
+                          ),
+                          td: ({node, ...props}) => (
+                            <td className="p-3 border-b border-zinc-100 text-zinc-800 text-xs white-space-nowrap" {...props} />
+                          ),
+                        }}
+                      >
+                        {result.data.markdown}
+                      </ReactMarkdown>
+                    </div>
                   )}
 
                   {activeTab === "json" && (
