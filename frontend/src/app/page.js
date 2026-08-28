@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import JsonView from "react18-json-view";
+import "react18-json-view/src/style.css";
 
 const getBackendUrl = (path) => {
   if (typeof window !== "undefined") {
@@ -227,9 +229,14 @@ export default function Home() {
                   )}
 
                   {activeTab === "json" && (
-                    <pre className="flex-1 overflow-auto p-8 font-mono text-xs text-zinc-700 whitespace-pre-wrap leading-relaxed select-text">
-                      {JSON.stringify(result, null, 2)}
-                    </pre>
+                    <div className="flex-1 overflow-auto p-8 font-mono text-xs select-text bg-white">
+                      <JsonView 
+                        src={result} 
+                        enableClipboard={true} 
+                        displaySize={true} 
+                        collapseDepth={2}
+                      />
+                    </div>
                   )}
                 </div>
               </div>
