@@ -56,9 +56,9 @@ export default function Home() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-zinc-50 text-zinc-900 font-sans">
+    <div className="flex flex-col min-h-screen w-full max-w-none bg-zinc-50 text-zinc-900 font-sans">
       {/* Header */}
-      <header className="px-8 py-6 bg-white flex justify-between items-center">
+      <header className="px-4 py-4 w-full bg-white flex justify-between items-center">
         <div>
           <h1 className="text-xl font-medium tracking-tight text-zinc-800">
             Document Extraction & Layout Engine
@@ -78,7 +78,7 @@ export default function Home() {
       </header>
 
       {/* Main Workspace */}
-      <main className="flex-1 flex flex-col px-8 pb-8">
+      <main className="flex-1 flex flex-col w-full px-4 pb-4 max-w-none">
         {!result ? (
           /* Upload Screen */
           <div className="flex-1 flex items-center justify-center py-12">
@@ -128,7 +128,7 @@ export default function Home() {
           </div>
         ) : (
           /* Workspace View (Side-by-Side) */
-          <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-8 mt-2 h-[calc(100vh-140px)]">
+          <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-4 mt-2 h-[calc(100vh-140px)] w-full max-w-none">
             {/* Left Column: Original Document */}
             <div className="flex flex-col bg-white h-full overflow-hidden">
               <div className="px-6 py-4 bg-zinc-100 flex justify-between items-center">
