@@ -16,6 +16,7 @@ export default function Home() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const [currentPage, setCurrentPage] = useState(0);
+  const [activeTab, setActiveTab] = useState("layout");
 
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files[0]) {
@@ -64,6 +65,7 @@ export default function Home() {
     setResult(null);
     setError(null);
     setCurrentPage(0);
+    setActiveTab("layout");
   };
 
   return (
@@ -130,7 +132,7 @@ export default function Home() {
             </div>
           </div>
         ) : (
-          /* Workspace View (Full-Width Raw Output with Pagination) */
+          /* Workspace View (Full-Width Raw Output with Tabbed Views) */
           (() => {
             const pages = result.data.html
               .split(/<div[^>]*class="[^"]*page-break[^"]*"[^>]*><\/div>/i)
@@ -138,13 +140,44 @@ export default function Home() {
 
             return (
               <div className="flex-1 flex flex-col bg-white h-[calc(100vh-140px)] w-full max-w-none overflow-hidden">
+                {/* Tabbed Header Bar */}
                 <div className="px-6 py-4 bg-zinc-100 flex justify-between items-center select-none">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
-                    Extracted Document Layout
-                  </span>
+                  {/* Tabs Selection */}
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setActiveTab("layout")}
+                      className={`text-[10px] font-semibold uppercase tracking-wider transition-colors cursor-pointer px-3 py-2 ${
+                        activeTab === "layout"
+                          ? "bg-zinc-200 text-zinc-900 font-bold"
+                          : "text-zinc-500 hover:text-zinc-900"
+                      }`}
+                    >
+                      Document Layout
+                    </button>
+                    <button
+                      onClick={() => setActiveTab("markdown")}
+                      className={`text-[10px] font-semibold uppercase tracking-wider transition-colors cursor-pointer px-3 py-2 ${
+                        activeTab === "markdown"
+                          ? "bg-zinc-200 text-zinc-900 font-bold"
+                          : "text-zinc-500 hover:text-zinc-900"
+                      }`}
+                    >
+                      Raw Text (Markdown)
+                    </button>
+                    <button
+                      onClick={() => setActiveTab("json")}
+                      className={`text-[10px] font-semibold uppercase tracking-wider transition-colors cursor-pointer px-3 py-2 ${
+                        activeTab === "json"
+                          ? "bg-zinc-200 text-zinc-900 font-bold"
+                          : "text-zinc-500 hover:text-zinc-900"
+                      }`}
+                    >
+                      Raw JSON
+                    </button>
+                  </div>
                   
-                  {/* Flat Page Switcher */}
-                  {pages.length > 1 && (
+                  {/* Flat Page Switcher (Only visible in Document Layout tab) */}
+                  {activeTab === "layout" && pages.length > 1 && (
                     <div className="flex items-center gap-6 text-xs">
                       <button
                         disabled={currentPage === 0}
@@ -179,11 +212,25 @@ export default function Home() {
                   </span>
                 </div>
 
-                {/* Rendered Single Page HTML container */}
-                <div className="flex-1 overflow-auto p-8 docling-output bg-white">
-                  <div 
-                    dangerouslySetInnerHTML={{ __html: pages[currentPage] || "" }} 
-                  />
+                {/* Tab Contents */}
+                <div className="flex-1 overflow-auto bg-white flex flex-col">
+                  {activeTab === "layout" && (
+                    <div className="flex-1 overflow-auto p-8 docling-output">
+                      <div dangerouslySetInnerHTML={{ __html: pages[currentPage] || "" }} />
+                    </div>
+                  )}
+
+                  {activeTab === "markdown" && (
+                    <pre className="flex-1 overflow-auto p-8 font-mono text-xs text-zinc-700 whitespace-pre-wrap leading-relaxed select-text">
+                      {result.data.markdown}
+                    </pre>
+                  )}
+
+                  {activeTab === "json" && (
+                    <pre className="flex-1 overflow-auto p-8 font-mono text-xs text-zinc-700 whitespace-pre-wrap leading-relaxed select-text">
+                      {JSON.stringify(result, null, 2)}
+                    </pre>
+                  )}
                 </div>
               </div>
             );
