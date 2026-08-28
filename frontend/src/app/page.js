@@ -15,6 +15,7 @@ export default function Home() {
   const [uploading, setUploading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
+  const [currentPage, setCurrentPage] = useState(0);
 
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files[0]) {
@@ -33,6 +34,7 @@ export default function Home() {
     setUploading(true);
     setError(null);
     setResult(null);
+    setCurrentPage(0);
 
     const formData = new FormData();
     formData.append("file", file);
@@ -61,6 +63,7 @@ export default function Home() {
     setFile(null);
     setResult(null);
     setError(null);
+    setCurrentPage(0);
   };
 
   return (
@@ -127,24 +130,64 @@ export default function Home() {
             </div>
           </div>
         ) : (
-          /* Workspace View (Full-Width Raw Output) */
-          <div className="flex-1 flex flex-col bg-white h-[calc(100vh-140px)] w-full max-w-none overflow-hidden">
-            <div className="px-6 py-4 bg-zinc-100 flex justify-between items-center">
-              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
-                Extracted Document Structure & Layout
-              </span>
-              <span className="text-xs text-zinc-500 font-mono">
-                {result.filename}
-              </span>
-            </div>
+          /* Workspace View (Full-Width Raw Output with Pagination) */
+          (() => {
+            const pages = result.data.html
+              .split(/<div[^>]*class="[^"]*page-break[^"]*"[^>]*><\/div>/i)
+              .filter((p) => p.trim());
 
-            {/* Rendered HTML container */}
-            <div className="flex-1 overflow-auto p-8 docling-output bg-white">
-              <div 
-                dangerouslySetInnerHTML={{ __html: result.data.html }} 
-              />
-            </div>
-          </div>
+            return (
+              <div className="flex-1 flex flex-col bg-white h-[calc(100vh-140px)] w-full max-w-none overflow-hidden">
+                <div className="px-6 py-4 bg-zinc-100 flex justify-between items-center select-none">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                    Extracted Document Layout
+                  </span>
+                  
+                  {/* Flat Page Switcher */}
+                  {pages.length > 1 && (
+                    <div className="flex items-center gap-6 text-xs">
+                      <button
+                        disabled={currentPage === 0}
+                        onClick={() => setCurrentPage((prev) => Math.max(0, prev - 1))}
+                        className={`font-semibold uppercase tracking-wider cursor-pointer transition-colors ${
+                          currentPage === 0 
+                            ? "text-zinc-300 cursor-not-allowed" 
+                            : "text-zinc-500 hover:text-zinc-900"
+                        }`}
+                      >
+                        Prev Page
+                      </button>
+                      <span className="font-mono text-zinc-500 font-medium">
+                        Page {currentPage + 1} of {pages.length}
+                      </span>
+                      <button
+                        disabled={currentPage === pages.length - 1}
+                        onClick={() => setCurrentPage((prev) => Math.min(pages.length - 1, prev + 1))}
+                        className={`font-semibold uppercase tracking-wider cursor-pointer transition-colors ${
+                          currentPage === pages.length - 1 
+                            ? "text-zinc-300 cursor-not-allowed" 
+                            : "text-zinc-500 hover:text-zinc-900"
+                        }`}
+                      >
+                        Next Page
+                      </button>
+                    </div>
+                  )}
+
+                  <span className="text-xs text-zinc-500 font-mono">
+                    {result.filename}
+                  </span>
+                </div>
+
+                {/* Rendered Single Page HTML container */}
+                <div className="flex-1 overflow-auto p-8 docling-output bg-white">
+                  <div 
+                    dangerouslySetInnerHTML={{ __html: pages[currentPage] || "" }} 
+                  />
+                </div>
+              </div>
+            );
+          })()
         )}
       </main>
     </div>

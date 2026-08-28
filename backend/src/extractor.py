@@ -27,9 +27,14 @@ class TrustDocumentExtractor:
         markdown_output = doc.export_to_markdown()
         html_output = doc.export_to_html()
 
+        # Extract only the content inside <body>...</body> to allow frontend pagination
+        import re
+        body_match = re.search(r"<body[^>]*>(.*?)<\/body>", html_output, re.DOTALL | re.IGNORECASE)
+        clean_html = body_match.group(1) if body_match else html_output
+
         return {
             "markdown": markdown_output,
-            "html": html_output
+            "html": clean_html
         }
 
 if __name__ == "__main__":
