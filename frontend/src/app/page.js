@@ -127,44 +127,22 @@ export default function Home() {
             </div>
           </div>
         ) : (
-          /* Workspace View (Side-by-Side) */
-          <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-4 mt-2 h-[calc(100vh-140px)] w-full max-w-none">
-            {/* Left Column: Original Document */}
-            <div className="flex flex-col bg-white h-full overflow-hidden">
-              <div className="px-6 py-4 bg-zinc-100 flex justify-between items-center">
-                <span className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
-                  Original PDF Document
-                </span>
-                <span className="text-xs text-zinc-500 font-mono">
-                  {result.filename}
-                </span>
-              </div>
-              <div className="flex-1 bg-zinc-200">
-                <iframe
-                  src={getBackendUrl(`/api/pdf/${result.file_id}`)}
-                  className="w-full h-full"
-                  title="Original Document PDF"
-                />
-              </div>
+          /* Workspace View (Full-Width Raw Output) */
+          <div className="flex-1 flex flex-col bg-white h-[calc(100vh-140px)] w-full max-w-none overflow-hidden">
+            <div className="px-6 py-4 bg-zinc-100 flex justify-between items-center">
+              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                Extracted Document Structure & Layout
+              </span>
+              <span className="text-xs text-zinc-500 font-mono">
+                {result.filename}
+              </span>
             </div>
 
-            {/* Right Column: Extracted Structural Data */}
-            <div className="flex flex-col bg-white h-full overflow-hidden">
-              <div className="px-6 py-4 bg-zinc-100 flex justify-between items-center">
-                <span className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
-                  Extracted Document Structure & Layout
-                </span>
-                <span className="text-xs text-zinc-500 font-semibold uppercase">
-                  Raw Output
-                </span>
-              </div>
-
-              {/* Rendered HTML container */}
-              <div className="flex-1 overflow-auto p-6 docling-output bg-white">
-                <div 
-                  dangerouslySetInnerHTML={{ __html: result.data.html }} 
-                />
-              </div>
+            {/* Rendered HTML container */}
+            <div className="flex-1 overflow-auto p-8 docling-output bg-white">
+              <div 
+                dangerouslySetInnerHTML={{ __html: result.data.html }} 
+              />
             </div>
           </div>
         )}
