@@ -1,9 +1,15 @@
 import os
+import shutil
+import uuid
+from pathlib import Path
+from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.middleware.cors import CORSMiddleware
+
 # Disable Hugging Face symlinks on Windows to avoid privilege issues
 os.environ["HF_HUB_DISABLE_SYMLINKS"] = "1"
 
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from backend.src.extractor import TrustDocumentExtractor
 
 app = FastAPI(
     title="Trust Fund OCR API",
@@ -20,6 +26,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Initialize the extractor
+extractor = TrustDocumentExtractor()
+
+# Directory for storing uploaded files temporarily
+UPLOAD_DIR = Path("backend/data/uploads")
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
 @app.get("/")
 async def root():
     return {"message": "Welcome to the Trust Fund OCR API. Go to /docs for interactive Swagger UI."}
@@ -27,3 +40,41 @@ async def root():
 @app.get("/health")
 async def health():
     return {"status": "healthy"}
+
+@app.post("/api/upload")
+async def upload_file(file: UploadFile = File(...)):
+    if not file.filename.endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Only PDF files are supported.")
+
+    # Generate a unique filename to avoid collisions and allow side-by-side viewing
+    file_id = f"{uuid.uuid4()}_{file.filename}"
+    temp_file_path = UPLOAD_DIR / file_id
+
+    try:
+        # Save the uploaded file to disk
+        with temp_file_path.open("wb") as buffer:
+            shutil.copyfileobj(file.file, buffer)
+
+        # Run extraction
+        extraction_result = extractor.extract(temp_file_path)
+        
+        # Return the extraction result along with the file_id so frontend can fetch the PDF
+        return {
+            "file_id": file_id,
+            "filename": file.filename,
+            "data": extraction_result
+        }
+
+    except Exception as e:
+        # Clean up file in case of extraction failure
+        if temp_file_path.exists():
+            temp_file_path.unlink()
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/api/pdf/{file_id}")
+async def get_pdf(file_id: str):
+    file_path = UPLOAD_DIR / file_id
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    # Return the PDF file directly to be rendered in the browser/iframe
+    return FileResponse(file_path, media_type="application/pdf")
