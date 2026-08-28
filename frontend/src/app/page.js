@@ -91,17 +91,17 @@ export default function Home() {
                 <div className="bg-zinc-100 p-8 flex flex-col items-center justify-center text-center relative">
                   <input
                     type="file"
-                    accept=".pdf"
+                    accept=".pdf,.png,.jpg,.jpeg,.tiff,.tif,.docx,.xlsx,.pptx"
                     onChange={handleFileChange}
                     className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                     disabled={uploading}
                   />
                   <div className="space-y-2">
                     <p className="text-sm text-zinc-600">
-                      {file ? file.name : "Click to select a PDF document"}
+                      {file ? file.name : "Click to select a document or image"}
                     </p>
                     <p className="text-xs text-zinc-400">
-                      PDF files containing tables, text, formulas, or images
+                      PDF, Images (PNG, JPG, TIFF) or Office files
                     </p>
                   </div>
                 </div>
