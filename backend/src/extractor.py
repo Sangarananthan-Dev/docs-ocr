@@ -23,9 +23,10 @@ class TrustDocumentExtractor:
         result = self.converter.convert(pdf_path)
         doc = result.document
 
-        # Export to Markdown and HTML formats
+        # Export to Markdown, HTML, and native Dict formats
         markdown_output = doc.export_to_markdown()
         html_output = doc.export_to_html()
+        document_dict = doc.export_to_dict()
 
         # Extract only the content inside <body>...</body> to allow frontend pagination
         import re
@@ -34,7 +35,8 @@ class TrustDocumentExtractor:
 
         return {
             "markdown": markdown_output,
-            "html": clean_html
+            "html": clean_html,
+            "document": document_dict
         }
 
 if __name__ == "__main__":
