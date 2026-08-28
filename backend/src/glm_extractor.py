@@ -10,7 +10,7 @@ class GLMDocumentExtractor:
     def __init__(self):
         # Retrieve the Zhipu AI API Key
         self.api_key = os.environ.get("ZHIPU_API_KEY")
-        self.model_name = "glm-4v-plus"  # Zhipu's flag-ship vision model
+        self.model_name = "glm-4.5v"  # Zhipu's flagship vision model
         self.base_url = "https://open.bigmodel.cn/api/paas/v4/"
 
     def extract(self, file_path: str | Path) -> dict:
