@@ -18,7 +18,7 @@ export default function Home() {
   const handleUpload = async (e) => {
     e.preventDefault();
     if (!file) {
-      setError("Please select a PDF file first.");
+      setError("Please select a file first.");
       return;
     }
 
@@ -37,7 +37,7 @@ export default function Home() {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.detail || "Failed to process the document.");
+        throw new Error(errorData.detail || "Failed to parse the document.");
       }
 
       const data = await response.json();
@@ -61,16 +61,16 @@ export default function Home() {
       <header className="px-8 py-6 bg-white flex justify-between items-center">
         <div>
           <h1 className="text-xl font-medium tracking-tight text-zinc-800">
-            Trust Document Extraction
+            Document Extraction & Layout Engine
           </h1>
           <p className="text-xs text-zinc-500 mt-1">
-            Proof of Concept • Powered by Docling
+            Proof of Concept • Raw layout, tables, formulas & text parsing
           </p>
         </div>
         {result && (
           <button
             onClick={handleReset}
-            className="text-xs font-medium text-zinc-500 hover:text-zinc-900 bg-zinc-100 hover:bg-zinc-200 px-4 py-2 transition-colors cursor-pointer"
+            className="text-xs font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-900 bg-zinc-100 hover:bg-zinc-200 px-4 py-2 transition-colors cursor-pointer"
           >
             Upload Another File
           </button>
@@ -80,10 +80,10 @@ export default function Home() {
       {/* Main Workspace */}
       <main className="flex-1 flex flex-col px-8 pb-8">
         {!result ? (
-          /* Upload View */
+          /* Upload Screen */
           <div className="flex-1 flex items-center justify-center py-12">
             <div className="w-full max-w-lg bg-white p-8">
-              <h2 className="text-sm font-medium text-zinc-700 mb-6 uppercase tracking-wider">
+              <h2 className="text-xs font-semibold text-zinc-500 mb-6 uppercase tracking-wider">
                 Ingest Document
               </h2>
               
@@ -98,10 +98,10 @@ export default function Home() {
                   />
                   <div className="space-y-2">
                     <p className="text-sm text-zinc-600">
-                      {file ? file.name : "Click to select trust statement PDF"}
+                      {file ? file.name : "Click to select a PDF document"}
                     </p>
                     <p className="text-xs text-zinc-400">
-                      PDF documents up to 50MB
+                      PDF files containing tables, text, formulas, or images
                     </p>
                   </div>
                 </div>
@@ -121,13 +121,13 @@ export default function Home() {
                       : "bg-zinc-900 text-white hover:bg-zinc-800 cursor-pointer"
                   }`}
                 >
-                  {uploading ? "Processing layout..." : "Run Extraction"}
+                  {uploading ? "Analyzing document structure..." : "Extract Document Layout"}
                 </button>
               </form>
             </div>
           </div>
         ) : (
-          /* Results View (Side-by-Side) */
+          /* Workspace View (Side-by-Side) */
           <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-8 mt-2 h-[calc(100vh-140px)]">
             {/* Left Column: Original Document */}
             <div className="flex flex-col bg-white h-full overflow-hidden">
@@ -148,120 +148,22 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Right Column: Extracted Structured Data */}
+            {/* Right Column: Extracted Structural Data */}
             <div className="flex flex-col bg-white h-full overflow-hidden">
-              {/* Metadata Panel */}
-              <div className="px-6 py-4 bg-zinc-100">
-                <span className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
-                  Extracted Metadata
-                </span>
-              </div>
-              
-              <div className="p-6 bg-zinc-50 grid grid-cols-2 sm:grid-cols-3 gap-y-6 gap-x-4">
-                <div className="col-span-2">
-                  <span className="block text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">
-                    Trust Name
-                  </span>
-                  <span className="text-sm font-medium text-zinc-800">
-                    {result.data.metadata.trust_name || "—"}
-                  </span>
-                </div>
-                <div>
-                  <span className="block text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">
-                    Account Number
-                  </span>
-                  <span className="text-sm font-medium text-zinc-800">
-                    {result.data.metadata.account_number || "—"}
-                  </span>
-                </div>
-                <div>
-                  <span className="block text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">
-                    Statement Date
-                  </span>
-                  <span className="text-sm font-medium text-zinc-800 font-mono">
-                    {result.data.metadata.statement_date || "—"}
-                  </span>
-                </div>
-                <div>
-                  <span className="block text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">
-                    Opening Balance
-                  </span>
-                  <span className="text-sm font-semibold text-zinc-800 font-mono">
-                    {result.data.metadata.opening_balance !== null
-                      ? `$${result.data.metadata.opening_balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-                      : "—"}
-                  </span>
-                </div>
-                <div>
-                  <span className="block text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">
-                    Closing Balance
-                  </span>
-                  <span className="text-sm font-semibold text-zinc-800 font-mono">
-                    {result.data.metadata.closing_balance !== null
-                      ? `$${result.data.metadata.closing_balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-                      : "—"}
-                  </span>
-                </div>
-              </div>
-
-              {/* Transactions Ledger */}
               <div className="px-6 py-4 bg-zinc-100 flex justify-between items-center">
                 <span className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
-                  Extracted Transactions
+                  Extracted Document Structure & Layout
                 </span>
-                <span className="text-xs text-zinc-500 font-medium">
-                  {result.data.transactions.length} rows found
+                <span className="text-xs text-zinc-500 font-semibold uppercase">
+                  Raw Output
                 </span>
               </div>
 
-              <div className="flex-1 overflow-auto">
-                {result.data.transactions.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-zinc-400">
-                    No transactions found in this document.
-                  </div>
-                ) : (
-                  <table className="w-full text-left text-xs font-medium">
-                    <thead className="sticky top-0 bg-zinc-200 text-zinc-600 font-semibold uppercase tracking-wider">
-                      <tr>
-                        <th className="px-6 py-3">Date</th>
-                        <th className="px-6 py-3">Description</th>
-                        <th className="px-6 py-3 text-right">Amount</th>
-                        <th className="px-6 py-3 text-right">Balance</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-zinc-100">
-                      {result.data.transactions.map((tx, idx) => (
-                        <tr
-                          key={idx}
-                          className={`${idx % 2 === 0 ? "bg-white" : "bg-zinc-50"} hover:bg-zinc-100/50`}
-                        >
-                          <td className="px-6 py-3.5 font-mono text-zinc-600">
-                            {tx.date}
-                          </td>
-                          <td className="px-6 py-3.5 text-zinc-800">
-                            {tx.description}
-                          </td>
-                          <td
-                            className={`px-6 py-3.5 text-right font-mono font-semibold ${
-                              tx.amount < 0
-                                ? "text-red-700"
-                                : tx.amount > 0
-                                ? "text-emerald-700"
-                                : "text-zinc-400"
-                            }`}
-                          >
-                            {tx.amount !== 0
-                              ? `${tx.amount < 0 ? "-" : ""}$${Math.abs(tx.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-                              : "—"}
-                          </td>
-                          <td className="px-6 py-3.5 text-right font-mono text-zinc-700">
-                            ${tx.balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
+              {/* Rendered HTML container */}
+              <div className="flex-1 overflow-auto p-6 docling-output bg-white">
+                <div 
+                  dangerouslySetInnerHTML={{ __html: result.data.html }} 
+                />
               </div>
             </div>
           </div>
