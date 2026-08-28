@@ -58,24 +58,16 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen w-screen max-w-none bg-zinc-50 text-zinc-900 font-sans overflow-x-hidden">
       {/* Header */}
-      <header className="px-4 py-4 w-screen bg-white flex justify-between items-center">
-        <div>
-          <h1 className="text-xl font-medium tracking-tight text-zinc-800">
-            Document Extraction & Layout Engine
-          </h1>
-          <p className="text-xs text-zinc-500 mt-1">
-            Proof of Concept • Raw layout, tables, formulas & text parsing
-          </p>
-        </div>
-        {result && (
+      {result && (
+        <header className="px-4 py-4 w-screen bg-white flex justify-end items-center">
           <button
             onClick={handleReset}
             className="text-xs font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-900 bg-zinc-100 hover:bg-zinc-200 px-4 py-2 transition-colors cursor-pointer"
           >
             Upload Another File
           </button>
-        )}
-      </header>
+        </header>
+      )}
 
       {/* Main Workspace */}
       <main className="flex-1 flex flex-col w-screen px-4 pb-4 max-w-none">
